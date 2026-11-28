@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+const { projects } = Astro.props;
+---
+<ul class="work">
+  {projects.map((p) => (
+    <li>
+      <a class="row" href={`/work/${p.id}/`}>
+        <span class="yr mono">{p.data.lang}</span>
+        <div class="main">
+          <h3>{p.data.title}</h3>
+          <p>{p.data.summary}</p>
+        </div>
+        <span class="kind mono">{p.data.stack.slice(0, 3).join(', ')}</span>
+        <canvas class="thumb" width="224" height="150" data-art={p.data.art} aria-hidden="true"></canvas>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<script>
+  import '../scripts/art';
+</script>

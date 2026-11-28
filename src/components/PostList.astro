@@ -1,0 +1,41 @@
+---
+import { formatDate, readingTime, type Post } from '../utils/posts';
+
+interface Props {
+  posts: Post[];
+  byYear?: boolean;
+}
+const { posts, byYear = false } = Astro.props;
+
+const groups: { year: number | null; items: Post[] }[] = [];
+if (byYear) {
+  for (const p of posts) {
+    const y = p.data.date.getUTCFullYear();
+    const last = groups[groups.length - 1];
+    if (last && last.year === y) last.items.push(p);
+    else groups.push({ year: y, items: [p] });
+  }
+} else {
+  groups.push({ year: null, items: posts });
+}
+---
+{posts.length === 0 && <p class="empty">Nothing here yet.</p>}
+{groups.map((g) => (
+  <>
+    {g.year !== null && <h2 class="year">{g.year}</h2>}
+    <ul class="posts">
+      {g.items.map((p) => (
+        <li>
+          <a class="post-row" href={`/blog/${p.id}/`}>
+            <time class="mono" datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}{p.data.draft ? ' · draft' : ''}</time>
+            <div>
+              <h3>{p.data.title}</h3>
+              <p>{p.data.description}</p>
+            </div>
+            <span class="mono rt">{readingTime(p.body)} min read</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </>
+))}

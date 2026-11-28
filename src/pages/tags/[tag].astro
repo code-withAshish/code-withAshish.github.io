@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, tagCounts, tagSlug } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return tagCounts(posts).map(([tag]) => ({
+    params: { tag },
+    props: { posts: posts.filter((p) => p.data.tags.map(tagSlug).includes(tag)) },
+  }));
+}
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+---
+<Base title={`Posts tagged ${tag}`} description={`Writing about ${tag}.`}>
+  <div class="wrap page">
+    <a class="back mono" href="/blog/">&larr; All writing</a>
+    <p class="mono">{posts.length} {posts.length === 1 ? 'post' : 'posts'} tagged</p>
+    <h1>{tag}</h1>
+    <div class="listing"><PostList posts={posts} byYear /></div>
+  </div>
+</Base>

@@ -1,0 +1,56 @@
+import { defineField, defineType } from 'sanity';
+
+export const project = defineType({
+  name: 'project',
+  title: 'Project',
+  type: 'document',
+  fields: [
+    defineField({ name: 'title', title: 'Name', type: 'string', validation: (r) => r.required() }),
+    defineField({
+      name: 'slug',
+      title: 'URL slug',
+      type: 'slug',
+      description: 'The address of the page: /work/<slug>/.',
+      options: { source: 'title', maxLength: 64 },
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'summary',
+      title: 'Summary',
+      type: 'text',
+      rows: 3,
+      description: 'One or two sentences for the home page.',
+      validation: (r) => r.required(),
+    }),
+    defineField({ name: 'lang', title: 'Main language', type: 'string', description: 'Shown in the left column, e.g. Zig.', validation: (r) => r.required() }),
+    defineField({
+      name: 'stack',
+      title: 'Built with',
+      type: 'array',
+      of: [{ type: 'string' }],
+      options: { layout: 'tags' },
+      description: 'The first three appear on the home page.',
+    }),
+    defineField({ name: 'status', title: 'Status', type: 'string', description: 'e.g. Active, Early, In progress.' }),
+    defineField({
+      name: 'art',
+      title: 'Picture',
+      type: 'string',
+      description: 'The generated picture shown next to the project.',
+      options: { list: ['waves', 'bars', 'dots', 'steps', 'rings'], layout: 'radio' },
+      initialValue: 'rings',
+    }),
+    defineField({ name: 'order', title: 'Order', type: 'number', description: 'Lower comes first.', initialValue: 99 }),
+    defineField({ name: 'repo', title: 'Source link', type: 'url' }),
+    defineField({ name: 'live', title: 'Live link', type: 'url' }),
+    defineField({
+      name: 'body',
+      title: 'Write-up',
+      type: 'markdown',
+      description: 'Drag an image into the editor to upload it.',
+      options: { imageUrl: (asset: { url: string }) => `${asset.url}?w=1400&auto=format` },
+    }),
+  ],
+  orderings: [{ title: 'Order', name: 'order', by: [{ field: 'order', direction: 'asc' }] }],
+  preview: { select: { title: 'title', subtitle: 'lang' } },
+});

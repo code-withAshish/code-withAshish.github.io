@@ -1,0 +1,126 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProjectList from '../components/ProjectList.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts } from '../utils/posts';
+import { site } from '../site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const latest = (await getPosts()).slice(0, 3);
+---
+<Base>
+  <div class="wrap hero" id="hero">
+    <h1 class="name" id="name" aria-label={site.name}>
+      {site.hero.map((word) => (
+        <span class="word" aria-hidden="true">{[...word].map((ch) => <span class="ch">{ch}</span>)}</span>
+      ))}
+    </h1>
+    <div class="hero-foot">
+      <p class="lede">{site.lede}</p>
+      <div class="cta">
+        <a class="btn primary" href="#work">See my work</a>
+        <a class="btn ghost" href="/blog/">Read the writing</a>
+        {site.resume && <a class="btn ghost" href={site.resume}>Resume</a>}
+      </div>
+    </div>
+    <div class="glow" id="glow" aria-hidden="true"></div>
+    <div class="bulb" id="bulb" aria-hidden="true"></div>
+  </div>
+
+  <section class="block" id="work" aria-labelledby="work-h">
+    <div class="wrap">
+      <div class="head"><h2 id="work-h">Selected work</h2><span class="mono">{projects.length} projects</span></div>
+      <ProjectList projects={projects} />
+    </div>
+  </section>
+
+  <section class="block" id="writing" aria-labelledby="writing-h">
+    <div class="wrap">
+      <div class="head"><h2 id="writing-h">Latest writing</h2><a class="mono" href="/blog/">All posts &rarr;</a></div>
+      <PostList posts={latest} />
+    </div>
+  </section>
+
+  <section class="block" id="about" aria-labelledby="about-h">
+    <div class="wrap">
+      <div class="head"><h2 id="about-h">About</h2><span class="mono">Systems, from scratch</span></div>
+      <div class="about">
+        <div>
+          <p class="big">Most of what I make starts as a way to understand something properly: how a key-value server uses memory, how a proxy handles a request, how a rules engine stays correct.</p>
+          <p>I'm studying for a Master of Computer Applications and building alongside it. My focus is backend and infrastructure. I write systems code in Zig, Rust and Go, and build interactive learning tools for the web in TypeScript. I keep a log of what I measure and what turned out to be wrong, because the failed experiments teach as much as the wins. The posts here come from those logs.</p>
+        </div>
+        <div class="lists">
+          <div>
+            <h3>Languages</h3>
+            <ul>
+              <li><span>Zig</span><span>zstore</span></li>
+              <li><span>Rust</span><span>monopoly, lumen</span></li>
+              <li><span>Go</span><span>vajra</span></li>
+              <li><span>TypeScript</span><span>RUNTIME_</span></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Right now</h3>
+            <ul>
+              <li><span>Studying</span><span>MCA</span></li>
+              <li><span>Based in</span><span>India</span></li>
+              <li><span>Status</span><span>Open to opportunities</span></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Interests</h3>
+            <ul>
+              <li><span>Performance and memory</span></li>
+              <li><span>Networking and protocols</span></li>
+              <li><span>Teaching tools</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="contact" aria-labelledby="contact-h">
+    <div class="wrap">
+      <div class="head"><h2 id="contact-h">Contact</h2><span class="mono">{site.email ? 'Email or GitHub' : 'Find me on GitHub'}</span></div>
+      <div class="contact">
+        {site.email ? <span class="mail" id="email">{site.email}</span> : <a class="mail" href={site.github} rel="me">code-withAshish</a>}
+        <div class="actions">
+          {site.email && <button class="copy" id="copy" type="button">Copy address</button>}
+          <nav class="links" aria-label="Elsewhere">
+            {site.resume && <a href={site.resume}>Resume</a>}
+            {site.links.map((l) => <a href={l.href}>{l.label}</a>)}
+            <a href="/rss.xml">RSS</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/lamp';
+
+  const btn = document.getElementById('copy');
+  const mail = document.getElementById('email');
+  btn?.addEventListener('click', () => {
+    if (!mail) return;
+    const reset = (ms: number) => setTimeout(() => (btn.textContent = 'Copy address'), ms);
+    const fallback = () => {
+      const range = document.createRange();
+      range.selectNodeContents(mail);
+      const sel = getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+      btn.textContent = 'Press Ctrl+C';
+      reset(2400);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText((mail.textContent ?? '').trim()).then(() => {
+        btn.textContent = 'Copied';
+        reset(1800);
+      }, fallback);
+    } else fallback();
+  });
+</script>

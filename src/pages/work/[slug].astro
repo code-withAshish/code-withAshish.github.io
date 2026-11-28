@@ -1,0 +1,38 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, summary, lang, stack, status, art, repo, live } = project.data;
+---
+<Base title={title} description={summary}>
+  <article class="wrap page">
+    <div class="article">
+      <header class="article-head">
+        <a class="back mono" href="/#work">&larr; All work</a>
+        <p class="mono">{lang}</p>
+        <h1>{title}</h1>
+        <p class="dek">{summary}</p>
+        <dl class="proj-meta">
+          {status && <div><dt class="mono">Status</dt><dd>{status}</dd></div>}
+          {stack.length > 0 && <div><dt class="mono">Built with</dt><dd>{stack.join(', ')}</dd></div>}
+          {repo && <div><dt class="mono">Source</dt><dd><a href={repo}>{repo.replace('https://', '')}</a></dd></div>}
+          {live && <div><dt class="mono">Live</dt><dd><a href={live}>{live.replace('https://', '')}</a></dd></div>}
+        </dl>
+        <canvas class="big-art" width="960" height="320" data-art={art} aria-hidden="true"></canvas>
+      </header>
+      <div class="article-body">
+        <div class="prose"><Content /></div>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<script>
+  import '../../scripts/art';
+</script>

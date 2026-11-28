@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, tagCounts } from '../../utils/posts';
+
+const posts = await getPosts();
+const tags = tagCounts(posts);
+---
+<Base title="Writing" description="Notes from building servers, engines and tools, with the measurements included.">
+  <div class="wrap page">
+    <p class="mono">{posts.length} {posts.length === 1 ? 'post' : 'posts'}</p>
+    <h1>Writing</h1>
+    <p class="intro">Notes from building servers, engines and tools, with the measurements included.</p>
+    {tags.length > 0 && (
+      <ul class="tags" style="margin-top:1.5rem" aria-label="Topics">
+        {tags.map(([t, n]) => <li><a class="tag" href={`/tags/${t}/`}>{t}<small>{n}</small></a></li>)}
+      </ul>
+    )}
+    <div class="listing"><PostList posts={posts} byYear /></div>
+  </div>
+</Base>

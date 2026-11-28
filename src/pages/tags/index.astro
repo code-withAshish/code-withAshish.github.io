@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, tagCounts } from '../../utils/posts';
+
+const tags = tagCounts(await getPosts());
+---
+<Base title="Topics" description="Every topic I write about.">
+  <div class="wrap page">
+    <a class="back mono" href="/blog/">&larr; All writing</a>
+    <h1>Topics</h1>
+    <ul class="tags listing">
+      {tags.map(([t, n]) => <li><a class="tag" href={`/tags/${t}/`}>{t}<small>{n}</small></a></li>)}
+    </ul>
+  </div>
+</Base>
