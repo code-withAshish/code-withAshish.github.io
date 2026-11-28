@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # A Sanity webhook sends this when you publish, unpublish or delete a post or project.
+  # Optional: a webhook can send this event instead of calling workflow_dispatch directly.
   repository_dispatch:
     types: [sanity-publish]
-  # Safety net: rebuild hourly so published posts appear even if the webhook isn't set up.
-  # Delete this once the webhook works. (GitHub pauses scheduled runs after 60 days without repo activity.)
+  # Safety net: rebuild hourly so published posts still appear if the webhook is missing or its token
+  # has expired. (GitHub pauses scheduled runs after 60 days without repo activity.)
   schedule:
     - cron: '17 * * * *'
 

@@ -40,26 +40,47 @@ to every build.
 
 ## Your Sanity project
 
-Already done on this machine: project **Portfolio** exists with a public dataset called `production`, your
-8 existing documents are imported, and `.env` holds the project ID. What is left:
+Already set up: project **Portfolio** exists with a public dataset called `production`, your content is
+imported, `.env` holds the project ID, the GitHub repository variables are set, and the Studio works at
+`http://localhost:4321/studio` and on the live site. The Studio only works on addresses the project allows.
+`http://localhost:4321` and `https://code-withashish.github.io` are allowed. To allow another address:
 
-1. **Sign in to the Studio.** Run `npm run dev`, open <http://localhost:4321/studio> and choose the same
-   login you used for Sanity. The first time it asks you to authorise the site.
-2. **Allow your real address** once you know it. The Studio only works on addresses the project allows:
-   ```bash
-   npx sanity cors add https://your-site-address --credentials
-   ```
-   `http://localhost:4321` is already allowed.
-3. **Rebuild on publish.** In <https://www.sanity.io/manage> open the project, then API, Webhooks, Create:
-   - *Trigger on:* Create, Update, Delete. *Filter:* `_type in ["post", "project"]`. Turn **Drafts off**.
-   - **GitHub Pages:** URL `https://api.github.com/repos/<owner>/<repo>/dispatches`, method `POST`, HTTP
-     headers `Authorization: Bearer <fine-grained token>` and `Accept: application/vnd.github+json`,
-     projection exactly `{ "event_type": "sanity-publish" }` (GitHub rejects extra fields). The token needs
-     write access to the repository's Contents. `.github/workflows/deploy.yml` already listens for
-     `sanity-publish`.
-   - **Netlify, Vercel or Cloudflare Pages:** create a deploy hook in the host and use its URL.
-4. **On GitHub**, add repository variables `PUBLIC_SANITY_PROJECT_ID`, `PUBLIC_SANITY_DATASET` and
-   `SITE_URL` (Settings, Secrets and variables, Actions, Variables).
+```bash
+npx sanity cors add https://your-site-address --credentials
+```
+
+### Rebuild the site the moment you publish
+
+Without this the site still rebuilds every hour. To make it instant, a Sanity webhook asks GitHub to run the
+deploy workflow. Use a token that can do nothing except run workflows.
+
+1. **Create the token** at <https://github.com/settings/personal-access-tokens/new>:
+   - Token name `sanity-rebuild`, any expiry up to a year.
+   - *Repository access:* **Only select repositories**, then `code-withAshish.github.io`.
+   - *Repository permissions:* **Actions: Read and write**. Nothing else.
+   - Generate it and copy the token once. It starts with `github_pat_`.
+2. **Create the webhook** at <https://www.sanity.io/manage> (open your project, then API, Webhooks, Create):
+
+   | Field | Value |
+   |---|---|
+   | Name | `Rebuild site` |
+   | URL | `https://api.github.com/repos/code-withAshish/code-withAshish.github.io/actions/workflows/deploy.yml/dispatches` |
+   | Dataset | `production` |
+   | Trigger on | Create, Update, Delete |
+   | Filter | `_type in ["post", "project"]` |
+   | Projection | `{ "ref": "main" }` (GitHub rejects extra fields) |
+   | HTTP method | `POST` |
+   | HTTP headers | `Authorization: Bearer <your token>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28` |
+   | Drafts | off |
+
+   If the webhook log shows a 403, add a header `User-Agent: sanity-webhook`.
+3. **Test it:** publish or edit a post in the Studio. A run called "Deploy to GitHub Pages" with the event
+   `workflow_dispatch` should appear under the repository's Actions tab within seconds, and the site updates
+   about a minute later.
+
+When the token expires the webhook stops working without any warning, and the hourly rebuild quietly keeps
+the site updating. Create a new token and replace the header in the webhook. On Netlify, Vercel or Cloudflare
+Pages, skip the token and use the host's deploy hook URL as the webhook URL instead.
 
 If you ever start over with a new project, import your Markdown content into it with:
 
@@ -132,10 +153,11 @@ Colours and fonts are tokens at the top of `src/styles/global.css`. Fonts are se
 Set `SITE_URL` to the address the site will live at. It feeds canonical URLs, the sitemap and the RSS feed.
 
 **GitHub Pages:** push this folder to a repository, then in Settings, Pages, set the source to *GitHub
-Actions*. `.github/workflows/deploy.yml` builds and publishes on every push to `main`, on a manual run, and
-when Sanity sends the `sanity-publish` event. Add the variables listed in step 4 above. If the site lives
-under a sub-path (`user.github.io/repo`), also add `base: '/repo'` to `astro.config.mjs`, and use that
-sub-path wherever the Studio address appears.
+Actions*. `.github/workflows/deploy.yml` builds and publishes on every push to `main`, on a manual run, once an
+hour, and when the Sanity webhook triggers it. It reads three repository variables (Settings, Secrets and
+variables, Actions, Variables): `PUBLIC_SANITY_PROJECT_ID`, `PUBLIC_SANITY_DATASET` and `SITE_URL`, plus the
+optional `PUBLIC_CONTACT_EMAIL`. If the site lives under a sub-path (`user.github.io/repo`), also add
+`base: '/repo'` to `astro.config.mjs`, and use that sub-path wherever the Studio address appears.
 
 **Netlify, Vercel or Cloudflare Pages:** build command `npm run build`, output directory `dist`, the same
 environment variables, and a deploy hook for the Sanity webhook.
